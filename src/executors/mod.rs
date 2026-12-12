@@ -21,14 +21,14 @@ use crate::types::{
     MiddlewareReturn,
 };
 
-/// Cached `orjson.dumps` callable. Resolved once at first use, reused across
+/// Cached `meteorjson.dumps` callable. Resolved once at first use, reused across
 /// every request that returns a bare `dict`/`list` from its handler.
-static ORJSON_DUMPS: PyOnceLock<Py<PyAny>> = PyOnceLock::new();
+static METEORJSON_DUMPS: PyOnceLock<Py<PyAny>> = PyOnceLock::new();
 
-fn orjson_dumps<'py>(py: Python<'py>) -> PyResult<&'py Bound<'py, PyAny>> {
-    Ok(ORJSON_DUMPS
+fn meteorjson_dumps<'py>(py: Python<'py>) -> PyResult<&'py Bound<'py, PyAny>> {
+    Ok(METEORJSON_DUMPS
         .get_or_try_init(py, || -> PyResult<Py<PyAny>> {
-            Ok(py.import("orjson")?.getattr("dumps")?.unbind())
+            Ok(py.import("meteorjson")?.getattr("dumps")?.unbind())
         })?
         .bind(py))
 }
@@ -78,7 +78,7 @@ fn response_from_bytes(body: Vec<u8>, headers: Headers) -> Response {
 /// Try every fast path before falling back to the generic `FromPyObject for
 /// Response` conversion. Order matters:
 ///   1. `#[pyclass] Response`  — read fields from the Rust struct directly.
-///   2. `dict`/`list`          — hand to orjson, skip Python-side wrapping.
+///   2. `dict`/`list`          — hand to meteorjson, skip Python-side wrapping.
 ///   3. `str`/`bytes`          — wrap in a preset Response.
 ///   4. `StreamingResponse`    — existing extract path.
 ///   5. Fallback               — `FromPyObject` chain (handles subclasses).
@@ -106,12 +106,12 @@ fn extract_response_type_fast(output: &Bound<'_, PyAny>) -> PyResult<ResponseTyp
         }));
     }
 
-    // 2. Bare dict/list — serialize via orjson directly in Rust.
+    // 2. Bare dict/list — serialize via meteorjson directly in Rust.
     //    Uses subclass-aware `downcast` to match the Python router's
-    //    `isinstance(res, (dict, list, ...))` check; orjson serializes
+    //    `isinstance(res, (dict, list, ...))` check; meteorjson serializes
     //    dict/list subclasses as their base type by default.
     if output.downcast::<PyDict>().is_ok() || output.downcast::<PyList>().is_ok() {
-        let dumps = orjson_dumps(py)?;
+        let dumps = meteorjson_dumps(py)?;
         let encoded = dumps.call1((output,))?;
         let bytes = encoded.downcast::<PyBytes>()?.as_bytes().to_vec();
         return Ok(ResponseType::Standard(response_from_bytes(

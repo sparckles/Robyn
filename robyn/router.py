@@ -125,7 +125,7 @@ class Router(BaseRouter):
             )
 
         # Bare dict/list/str/bytes are handled natively in the Rust executor:
-        # it serializes dicts/lists via orjson and wraps str/bytes directly,
+        # it serializes dicts/lists via meteorjson and wraps str/bytes directly,
         # skipping the per-request Python-side Response/Headers construction.
         if isinstance(res, (dict, list, str, bytes)):
             return res
