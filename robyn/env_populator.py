@@ -5,6 +5,19 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 
+def get_bool_env(name, default=False):
+    """Read a boolean environment variable.
+
+    Environment values are strings, so ``bool("False")`` would be True.
+    Only "true" (any case) counts as True, matching how ROBYN_DEV_MODE
+    is parsed. An unset variable returns ``default``.
+    """
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.lower() == "true"
+
+
 # parse the configuration file returning a list of tuples (key, value) containing the environment variables
 def parser(config_path=None, project_root=""):
     """Find robyn.env file in root of the project and parse it"""

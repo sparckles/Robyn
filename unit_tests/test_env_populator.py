@@ -38,3 +38,23 @@ def test_env_population(env_file):
     HOST = os.environ["ROBYN_HOST"]
     assert PORT == "8080"
     assert HOST == "127.0.0.1"
+
+
+@pytest.mark.parametrize(
+    "value,expected",
+    [("True", True), ("true", True), ("TRUE", True), ("False", False), ("false", False), ("", False)],
+)
+def test_get_bool_env(monkeypatch, value, expected):
+    from robyn.env_populator import get_bool_env
+
+    monkeypatch.setenv("ROBYN_BROWSER_OPEN", value)
+    assert get_bool_env("ROBYN_BROWSER_OPEN", False) is expected
+    assert get_bool_env("ROBYN_BROWSER_OPEN", True) is expected
+
+
+def test_get_bool_env_unset_uses_default(monkeypatch):
+    from robyn.env_populator import get_bool_env
+
+    monkeypatch.delenv("ROBYN_BROWSER_OPEN", raising=False)
+    assert get_bool_env("ROBYN_BROWSER_OPEN", False) is False
+    assert get_bool_env("ROBYN_BROWSER_OPEN", True) is True
