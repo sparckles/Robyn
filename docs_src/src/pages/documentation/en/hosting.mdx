@@ -1,8 +1,15 @@
 export const description =
-  'On this page, we`ll understand how Robyn can be deployed on various cloud providers .'
+  'Deploy a Robyn app with its built-in server. Bind to the host and port assigned by a container platform such as Railway.'
 
-The process of hosting a Robyn app on various cloud providers.
+# How do I deploy a Robyn app when my host sets PORT?
 
+Robyn starts its own HTTP server. If your host provides `PORT` and your app calls `app.start()`, use this start command in a POSIX shell.
+
+```bash
+ROBYN_HOST=0.0.0.0 ROBYN_PORT="$PORT" python app.py
+```
+
+`ROBYN_HOST` and `ROBYN_PORT` override the arguments to `app.start()`. If your platform launches Python directly, read `PORT` in your app as shown below. Use the default loopback address for local development.
 
 ## Railway
 
@@ -25,13 +32,14 @@ app folder/
 
   </CodeGroup>
 
-  Note - Railway looks for a main.py as an entry point instead of app.py. The build process will fail if there is no main.py file.
+Set the start command to `python main.py` and list `robyn` in `requirements.txt`.
 
 
 
   <CodeGroup title="main.py">
 
 ```python {{ title: 'python' }}
+import os
 from robyn import Robyn, serve_html
 
 
@@ -50,7 +58,7 @@ async def get_page(request):
 
 
 if __name__ == "__main__":
-    app.start(url="0.0.0.0", port=PORT)
+    app.start(host="0.0.0.0", port=int(os.getenv("PORT", "8080")))
 ```
 
   </CodeGroup>
@@ -59,8 +67,8 @@ if __name__ == "__main__":
 
   <CodeGroup title="index.html">
 
-    ```python {{ title: 'python' }}
-    <h1> Hello World, this is Robyn framework! <h1>
+    ```html {{ title: 'HTML' }}
+    <h1>Hello World, this is Robyn!</h1>
     ```
 
   </CodeGroup>

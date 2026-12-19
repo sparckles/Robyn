@@ -1,75 +1,60 @@
-
 export const description =
-  'On this page, we’ll dive into the different conversation endpoints you can use to manage conversations programmatically.'
+  'Protect a Robyn route with a bearer token. Configure an AuthenticationHandler, read request.identity and test both 401 and 200 responses.'
 
-After Creating a basic version of the app, Batman wanted to restrict the access to the Gotham Police Department. So, he enquired about the Authentication functionalities in Robyn.
+# How do I protect a Robyn route with a bearer token?
 
+Configure an `AuthenticationHandler` before registering the protected route. Set `auth_required=True` on each route that requires an identity. A handler can be synchronous or asynchronous. Return `Identity` on success or `None` to reject the request with HTTP 401.
 
-## Authentication
+## Run a local example
 
+[Install Robyn](/documentation/en/api_reference) and save this as `app.py`. This demo accepts one temporary token and reads it from the environment. It does not issue tokens or validate JWTs.
 
-As Batman found out, Robyn provides an easy way to add an authentication middleware to your application. You can then specify `auth_required=True` in your routes to make them accessible only to authenticated users.
+```python
+import os
+from secrets import compare_digest
 
+from robyn import Request, Robyn
+from robyn.authentication import AuthenticationHandler, BearerGetter, Identity
 
-
-<Row>
-<Col>
-</Col>
-  <Col sticky>
-
-    <CodeGroup title="Request" tag="GET" label="/hello_world">
-
-    ```python
-    @app.get("/auth", auth_required=True)
-    async def auth(request: Request):
-        # This route method will only be executed if the user is authenticated
-        # Otherwise, a 401 response will be returned
-        return "Hello, world"
-
-    ```
-    </CodeGroup>
-  </Col>
-</Row>
-<Row>
-
-  <Col>
-  To add an authentication middleware, you can use the `configure_authentication` method. This method requires an `AuthenticationHandler` object as an argument. This object specifies how to authenticate a user, and uses a `TokenGetter` object to retrieve the token from the request. Robyn does currently provide a `BearerGetter` class that gets the token from the `Authorization` header, using the `Bearer` scheme. Here is an example of a basic authentication handler:
+app = Robyn(__file__)
+expected = os.environ["DEMO_TOKEN"]
 
 
-  </Col>
-  <Col sticky>
-    <CodeGroup title="Request" tag="GET" label="/hello_world">
-
-      ```python
-      class BasicAuthHandler(AuthenticationHandler):
-        def authenticate(self, request: Request) -> Optional[Identity]:
-            token = self.token_getter.get_token(request)
-            if token == "valid":
-                return Identity(claims={})
-            return None
-
-      app.configure_authentication(BasicAuthHandler(token_getter=BearerGetter()))
-
-      ```
-    </CodeGroup>
-  </Col>
-
-The authenticate method should return an `Identity` object if the user is authenticated, or `None` otherwise. The Identity object can contain any data you want, and will be accessible in the route methods using the `request.identity` attribute.
-
-<b>
-  Note: that this authentication system is basically only using a `before request` middleware under the hood. This means you can overlook it and create your own authentication system using middlewares if you want to. However, Robyn still provides this easy to implement solution that should suit most use cases.
-</b>
+class DemoAuth(AuthenticationHandler):
+    def authenticate(self, request: Request) -> Identity | None:
+        token = self.token_getter.get_token(request)
+        if token and compare_digest(token.encode(), expected.encode()):
+            return Identity(claims={"user": "demo"})
+        return None
 
 
-</Row>
-
---- 
-
-## What's next?
-
-Now, that Batman has learned about authentication, he wanted to know about certain optimization techniques that he could use to make his application faster. He found out about the following features
-
-- [Const Requests and Multi Core Scaling](/documentation/en/api_reference/const_requests)
+app.configure_authentication(DemoAuth(token_getter=BearerGetter()))
 
 
+@app.get("/me", auth_required=True)
+async def me(request: Request):
+    return {"user": request.identity.claims["user"]}
 
+
+if __name__ == "__main__":
+    app.start()
+```
+
+Start the app in a terminal with a disposable local token.
+
+```bash
+DEMO_TOKEN=local-example python app.py
+```
+
+## Check both responses
+
+Run these requests in a second terminal. The first should return HTTP 401. The second should return HTTP 200 and `{"user":"demo"}`.
+
+```bash
+curl -i http://127.0.0.1:8080/me
+curl -i -H 'Authorization: Bearer local-example' http://127.0.0.1:8080/me
+```
+
+`BearerGetter` extracts the text after `Bearer ` in the Authorization header. Your application decides which credentials it accepts. For an identity provider, replace the demo comparison with its verification library. Use `async def authenticate` when that check awaits a database or network call.
+
+Read how to [protect nested routers](/documentation/en/api_reference/advanced_routing) with the same handler. See also [session cookies](/documentation/en/api_reference/sessions) and [middleware](/documentation/en/api_reference/middlewares).

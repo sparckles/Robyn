@@ -1,3 +1,4 @@
+import { translatedPath } from '@/lib/docLocales'
 import { useRouter } from 'next/router'
 import { Menu } from '@headlessui/react'
 import { motion } from 'framer-motion'
@@ -9,7 +10,7 @@ const languages = [
 
 function LanguageSelector() {
   const router = useRouter()
-  const { pathname, asPath, query } = router
+  const { asPath } = router
   const currentLanguage = asPath.includes('/zh') ? 'zh' : 'en'
 
   const changeLanguage = (locale) => {
@@ -20,12 +21,7 @@ function LanguageSelector() {
       return
     }
 
-    const newPath = currentPath.replace(
-      /\/documentation\/(en|zh)/,
-      `/documentation/${locale}`
-    )
-    
-    router.push(newPath)
+    router.push(translatedPath(currentPath, locale) || `/documentation/${locale}`)
   }
 
   return (

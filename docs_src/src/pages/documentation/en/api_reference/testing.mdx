@@ -1,13 +1,9 @@
 export const description =
   'On this page, we\'ll explore Robyn\'s built-in TestClient for fast, in-process unit testing without starting a server.'
 
-## Testing
+# How do I test a Python API without starting a server?
 
-Batman wanted to test his Robyn application without spinning up a full server on every run. Robyn introduced him to the built-in `TestClient` — a lightweight, in-process test client that executes route handlers directly, making tests fast and deterministic.
-
-### Getting Started
-
-The `TestClient` wraps a Robyn app and lets you call routes as if you were making real HTTP requests — but everything happens in-process. No ports, no sockets, no server startup.
+Robyn includes `TestClient` in the base package. Import it from `robyn.testing` and pass your app to the client. Requests run in the Python process without opening a socket. Use a running server for network behavior such as streaming and timeouts.
 
 <Row>
 <Col>

@@ -1,17 +1,51 @@
 export const description =
-  'On this page, we`ll understand the performance comparison across different frameworks.'
+  'Compare Robyn and FastAPI for Python APIs. See how serving, validation and deployment differ, with reproducible JSON throughput and p99 latency measurements.'
 
+# Robyn vs FastAPI for Python APIs
 
-# Performance comparison across different frameworks
+Choose **Robyn** if you want to write handlers in Python and ship a Rust HTTP server with your app. Choose **FastAPI** if you already rely on ASGI middleware, dependency overrides or Pydantic request models throughout your service. Benchmark a representative route before migrating for speed.
 
-## Read this before you scroll down
+## Do I need Uvicorn or Gunicorn?
 
-Before delving into the details, it is imperative to note that this comparison doesn’t aim to discredit any developers or the frameworks listed below. Mentioning the names of the frameworks is solely for elucidating a clear comparison. My profound inclination towards the Python web ecosystem has been significantly influenced by all these frameworks, and my intention is not to cause offense to anyone by listing them here.
+Robyn starts its own server with `app.start()`. Run [a complete JSON endpoint](/documentation/en/api_reference/getting_started) with `python app.py`. Use `ROBYN_HOST` and `ROBYN_PORT` to set the bind address in a [container](/documentation/en/api_reference/scaling).
 
-Moreover, these tests were conducted on my development machine, and thus, the figures portrayed below are not absolute. The numbers only serve to indicate the relative performance of these frameworks under the specific testing conditions.
+FastAPI is an [ASGI framework](https://fastapi.tiangolo.com/deployment/manually/). Its CLI can launch Uvicorn for you. If you move to Robyn, replace the ASGI start command and port your middleware to [Robyn hooks](/documentation/en/api_reference/middlewares). Test authentication, error responses and the generated schema before switching traffic.
 
+## What does Robyn cost?
 
-The [oha](https://github.com/hatoo/oha) tool was utilized to test 10,000 requests on the following frameworks, yielding the subsequent results:
+The framework is free to use, including in commercial applications, under the [BSD 2-Clause license](https://github.com/sparckles/Robyn/blob/main/LICENSE). There are no framework subscription tiers or per-request charges. Budget separately for hosting, databases and any third-party APIs.
+
+## What changes when I switch?
+
+- **Validation and API docs.** FastAPI integrates [Pydantic validation](https://fastapi.tiangolo.com/features/). In Robyn, install `robyn[pydantic]` for [Pydantic models](/documentation/en/api_reference/pydantic). Both support OpenAPI. Compare `/openapi.json` with your client contract.
+- **Data access.** Choose a database client or ORM separately for Robyn. If the main requirement is a built-in admin interface backed by database models, consider [Django](https://docs.djangoproject.com/en/stable/ref/contrib/admin/).
+- **Streaming.** Use [server-sent events](/documentation/en/api_reference/server_sent_events) for one-way updates such as chatbot replies. Use [WebSockets](/documentation/en/api_reference/websockets) for two-way messages or binary frames.
+
+## Is Robyn faster for a JSON API?
+
+On 19 December 2026 we tested a single async `GET /health` route returning `{"status":"ok"}` on an Apple M1 Pro running macOS and Python 3.13.11. The client ran on the same machine. Each stack used one server process. All 200,000 measured responses returned HTTP 200.
+
+| Stack | Median requests per second | Median of run p99 latencies |
+| --- | ---: | ---: |
+| Robyn 0.88.0, default server | 24,555 | 2.19 ms |
+| FastAPI 0.168.3, Uvicorn 0.58.0, h11 0.16.0 | 10,350 | 3.64 ms |
+
+Each of five runs per stack used 1,000 warm-up requests followed by 20,000 requests at concurrency 32. We alternated stack order between rounds. Throughput ranged from 23,374 to 24,636 requests per second for Robyn and 9,734 to 10,457 for FastAPI.
+
+This measures the entire local serving stack for a 15-byte response. No database, TLS, authentication, response model or cached const route was involved. A different HTTP parser, more workers or a slow database can change the result. Measure your own p99 latency and error rate under expected traffic.
+
+### Reproduce the measurement
+
+From the [repository](https://github.com/sparckles/Robyn), use a fresh virtual environment with [oha](https://github.com/hatoo/oha) 0.5.5 on your PATH. The [benchmark script](https://github.com/sparckles/Robyn/blob/main/scripts/aeo/benchmark.py) prints raw results for each run.
+
+```bash
+python -m pip install robyn==0.88.0 fastapi==0.168.3 uvicorn==0.58.0 uvloop==0.22.1 h11==0.16.0
+python scripts/aeo/benchmark.py
+```
+
+## Historical results for Flask, FastAPI, Django and Robyn
+
+These older 10,000-request runs lack complete package versions and hardware details. They are preserved for reference and cannot be compared directly with the JSON test above.
 
 1. Flask(Gunicorn)
 
@@ -62,8 +96,6 @@ Fastest:	0.0017 secs
 Average:	0.0078 secs
 Requests/sec:	6413.6480
 ```
-
-Robyn is able to serve the 10k requests in 1.8 seconds followed by Flask and FastAPI, which take around 5 seconds(using 5 workers on a dual-core machine). Finally, Django takes around 13.5070 seconds.
 
 ## Verbose Logs
 

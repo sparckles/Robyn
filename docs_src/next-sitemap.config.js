@@ -8,15 +8,11 @@ module.exports = {
   generateRobotsTxt: false,
   generateIndexSitemap: false,
   outDir: 'public',
-  exclude: ['/api/*'],
-  alternateRefs: [
-    {
-      href: siteUrl,
-      hreflang: 'en',
-    },
-    {
-      href: `${siteUrl}/zh`,
-      hreflang: 'zh',
-    },
+  exclude: [
+    '/api/*',
+    '/zh',
+    '/zh/*',
+    '/documentation/en/api_reference/zh/getting_started',
+    '/documentation/en/example_app/zh',
   ],
 }

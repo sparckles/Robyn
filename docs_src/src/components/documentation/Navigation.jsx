@@ -1,3 +1,4 @@
+import { translatedPath } from '@/lib/docLocales'
 import { useRef } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
@@ -567,10 +568,7 @@ export function Navigation(props) {
     if (href === '/documentation') {
       return `/documentation/${currentLanguage}`
     }
-    return href.replace(
-      '/documentation/en/',
-      `/documentation/${currentLanguage}/`
-    )
+    return translatedPath(href, currentLanguage) || href
   }
 
   // Create localized navigation with translated titles and link titles

@@ -6,11 +6,7 @@ export const description =
 
 <Row>
 <Col>
-After mastering [Server-Sent Events](/documentation/en/api_reference/server_sent_events) for one-way communication, Batman realized he needed something more powerful. When Commissioner Gordon wanted to chat with him in real-time during crisis situations, Batman needed bidirectional communication.
-
-"SSE is great for pushing updates to my dashboard," Batman thought, "but I need two-way communication for coordinating with my allies!"
-
-To handle real-time bidirectional communication, Batman learned how to work with WebSockets using Robyn's modern decorator-based API. Under the hood, messages flow through Rust channels for maximum performance — no Python GIL overhead during message dispatch.
+Use `@app.websocket` alongside ordinary HTTP routes to build a chat app. Use `receive_text()` and `send_text()` for messages, or `receive_bytes()` and `send_bytes()` for binary frames. For one-way updates such as chatbot tokens, consider [server-sent events](/documentation/en/api_reference/server_sent_events).
 </Col>
   <Col sticky>
 
@@ -311,6 +307,6 @@ As the codebase grew, Batman wanted to onboard the justice league to help him ma
 Robyn told him about the different ways he could scale his application, and how to use views and subrouters to make his code more readable. 
 
 
-- [Views and SubRouters](/documentation/en/api_reference/views)
+- [SubRouters](/documentation/en/example_app/subrouters)
 
 

@@ -2,7 +2,25 @@
 
 ## [Unreleased](https://github.com/sparckles/robyn/tree/HEAD)
 
-[Full Changelog](https://github.com/sparckles/robyn/compare/v0.84.0...HEAD)
+[Full Changelog](https://github.com/sparckles/robyn/compare/v0.88.0...HEAD)
+
+## [v0.88.0](https://github.com/sparckles/Robyn/compare/v0.87.0...v0.88.0) (2026-06-25)
+
+- Added signed-cookie sessions, binary WebSocket frames and the `render()` template shortcut.
+- Fixed hot reload when launching as a Python module.
+
+## [v0.87.0](https://github.com/sparckles/Robyn/compare/v0.86.0...v0.87.0) (2026-06-21)
+
+- Added async authentication, inherited subrouter authentication, chained middleware and per-route OpenAPI controls.
+- Updated `SubRouter` syntax and fixed nested prefixes and streaming with async database access.
+
+## [v0.86.0](https://github.com/sparckles/Robyn/compare/v0.85.0...v0.86.0) (2026-06-16)
+
+- Added request type aliases and the `body` alias for `Response`. Improved JSON body parsing and path parameter handling.
+
+## [v0.85.0](https://github.com/sparckles/Robyn/compare/v0.84.0...v0.85.0) (2026-04-26)
+
+- Updated the package version. No runtime changes since v0.84.0.
 
 ## [v0.84.0](https://github.com/sparckles/robyn/tree/v0.84.0) (2026-04-26)
 

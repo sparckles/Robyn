@@ -41,7 +41,7 @@ const SITE_URL = (
 ).replace(/\/+$/, '')
 
 export default function Document({ __NEXT_DATA__ }) {
-  const locale = __NEXT_DATA__?.locale || 'en'
+  const locale = /^\/documentation\/zh(\/|$)/.test(__NEXT_DATA__?.page) ? 'zh' : 'en'
 
   return (
     <Html className="h-full antialiased" lang={locale}>

@@ -1,8 +1,11 @@
-# Model Context Protocol (MCP)
+export const description =
+  'Serve MCP tools and a Python HTTP API in one Robyn application. Register a tool and test the experimental JSON-RPC endpoint.'
+
+# Can I serve MCP tools and a Python API in the same app?
 
 > **⚠️ Experimental**: MCP support is experimental and may change.
 
-Robyn supports MCP, allowing AI applications like Claude Desktop to connect to your application's resources and tools.
+Yes. Register HTTP routes on `app` and Model Context Protocol (MCP) tools on `app.mcp`. Robyn adds a JSON-RPC endpoint at `POST /mcp` on the same server. Check that your client supports this transport before integrating it.
 
 ## Quick Start
 
@@ -10,6 +13,10 @@ Robyn supports MCP, allowing AI applications like Claude Desktop to connect to y
 from robyn import Robyn
 
 app = Robyn(__file__)
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
 
 @app.mcp.resource("echo://{message}")
 def echo_resource(message: str) -> str:
@@ -25,6 +32,15 @@ def echo_prompt(message: str) -> str:
 
 app.start()
 ```
+
+Save this as `app.py`, run `python app.py` and try both endpoints in another terminal.
+
+```bash
+curl http://127.0.0.1:8080/health
+curl -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' http://127.0.0.1:8080/mcp
+```
+
+Look for `echo_tool` in the returned tool list. Keep this demo on loopback.
 
 ## Features
 

@@ -1,35 +1,38 @@
-# Robyn
+# Robyn for Python
 
-> Robyn is a high-performance, community-driven, and innovator-friendly async web framework for Python with a Rust runtime. It combines Python's ease of use with Rust's performance.
+> Robyn is an open-source Python web framework with a built-in Rust HTTP server. Write synchronous or asynchronous handlers in Python. The built-in server handles HTTP. Python handlers stay in Python and are not compiled into Rust. No separate Uvicorn or Gunicorn process is required.
 
-## Quick Facts
+- Install the `robyn` package on Python 3.10+ with `python -m pip install robyn`.
+- Check the [current release on PyPI](https://pypi.org/project/robyn/) and the installed version with `python -m pip show robyn`.
+- Free for commercial use under the [BSD 2-Clause license](https://github.com/sparckles/Robyn/blob/main/LICENSE). Hosting is separate.
+- [Source and issues](https://github.com/sparckles/Robyn) and [changelog](https://github.com/sparckles/Robyn/blob/main/CHANGELOG.md)
+- [Installation and optional extras](https://robyn.tech/documentation/en/api_reference)
+- [Choosing between Robyn and FastAPI](https://robyn.tech/documentation/en/framework_performance_comparison)
 
-- Version: 0.79.0
-- Python: >= 3.10
-- License: BSD 2.0
-- Repository: https://github.com/sparckles/robyn
-- Documentation: https://robyn.tech/documentation
-- Discord: https://discord.gg/rkERZ5eNU8
+## Run a JSON API
 
-## Installation
-
-```bash
-pip install robyn
-```
-
-## Basic Usage
+Save as `app.py`, then run `python app.py`.
 
 ```python
 from robyn import Robyn
 
 app = Robyn(__file__)
 
-@app.get("/")
-async def index(request):
-    return "Hello, World!"
 
-app.start(port=8080)
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
+
+
+if __name__ == "__main__":
+    app.start()
 ```
+
+In another terminal, `curl -i http://127.0.0.1:8080/health` should return HTTP 200 and `{"status":"ok"}`. Open `/docs` for Swagger UI or `/openapi.json` for the schema.
+
+- [Authentication](https://robyn.tech/documentation/en/api_reference/authentication) — configure the handler before declaring routes with `auth_required=True`.
+- [Deploying](https://robyn.tech/documentation/en/hosting) — use `app.start(host="0.0.0.0", port=8080)` in a container. ROBYN_HOST and ROBYN_PORT override these values. If the platform sets PORT, use `ROBYN_HOST=0.0.0.0 ROBYN_PORT="$PORT" python app.py` in a POSIX shell.
+- [Server-sent events](https://robyn.tech/documentation/en/api_reference/server_sent_events), [WebSockets](https://robyn.tech/documentation/en/api_reference/websockets) and [in-process testing](https://robyn.tech/documentation/en/api_reference/testing)
 
 ## Key Features
 
@@ -76,7 +79,6 @@ robyn/
 ├── integration_tests/      # Integration test suite
 ├── unit_tests/             # Unit test suite
 ├── docs_src/               # Documentation (Next.js)
-├── granian/                # Bundled Granian server (fork)
 └── examples/               # Example applications
 ```
 
@@ -191,19 +193,7 @@ def on_connect(websocket, room: str = "default"):
 ```
 
 ### MCP (Model Context Protocol)
-```python
-@app.mcp.resource("time://current")
-def get_time():
-    return datetime.now().isoformat()
-
-@app.mcp.tool(name="calc", description="Calculate", input_schema={...})
-def calculate(args):
-    return eval(args["expression"])
-
-@app.mcp.prompt(name="explain", description="Explain code", arguments=[...])
-def explain_prompt(args):
-    return f"Please explain: {args['code']}"
-```
+See [MCP server setup and tool definitions](https://robyn.tech/documentation/en/api_reference/mcps).
 
 ## CLI Commands
 
@@ -262,7 +252,7 @@ Environment variables:
 
 ## Documentation Structure
 
-Main docs at `docs_src/src/pages/documentation/`:
+Main docs at `docs_src/src/pages/documentation/en/`:
 - `api_reference/getting_started.mdx` - Quick start guide
 - `api_reference/request_object.mdx` - Request handling
 - `api_reference/middlewares.mdx` - Middleware usage

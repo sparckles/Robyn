@@ -1,3 +1,4 @@
+import { docLanguage, translatedPath } from '@/lib/docLocales'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
 
@@ -24,18 +25,16 @@ export function SEO({
 
   const fullTitle = title
     ? `${title} | ${SITE_NAME}`
-    : 'Robyn - A Fast, Innovator Friendly, and Community Driven Python Web Framework'
+    : 'Robyn | Python web framework with a built-in Rust server'
 
   const defaultDescription =
     'Robyn is a high-performance async Python web framework powered by a Rust runtime. Build fast, scalable web applications with Python simplicity and Rust speed.'
 
   const metaDescription = description || defaultDescription
 
-  const locales = router.locales || ['en', 'zh']
-  const defaultLocale = router.defaultLocale || 'en'
-
-  const localePrefix = new RegExp(`^/(${locales.join('|')})(/|$)`)
-  const normalizedPath = cleanPath.replace(localePrefix, '/$2').replace(/^\/\//, '/')
+  const language = docLanguage(cleanPath)
+  const alternate = language === 'zh' ? 'en' : 'zh'
+  const hasTranslation = language && translatedPath(cleanPath, alternate)
 
   return (
     <Head>
@@ -45,21 +44,14 @@ export function SEO({
 
       <link rel="canonical" href={canonicalUrl} />
 
-      {locales.map((locale) => {
-        const href =
-          locale === defaultLocale
-            ? `${SITE_URL}${normalizedPath}`
-            : `${SITE_URL}/${locale}${normalizedPath}`
-        return (
-          <link
-            key={locale}
-            rel="alternate"
-            hrefLang={locale}
-            href={href}
-          />
-        )
-      })}
-      <link rel="alternate" hrefLang="x-default" href={`${SITE_URL}${normalizedPath}`} />
+      {hasTranslation && ['en', 'zh', 'x-default'].map((locale) => (
+        <link
+          key={locale}
+          rel="alternate"
+          hrefLang={locale}
+          href={SITE_URL + translatedPath(cleanPath, locale === 'zh' ? 'zh' : 'en')}
+        />
+      ))}
 
       {/* Open Graph */}
       <meta property="og:title" content={fullTitle} />
@@ -68,7 +60,7 @@ export function SEO({
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:type" content={ogType} />
       <meta property="og:site_name" content={SITE_NAME} />
-      <meta property="og:locale" content={router.locale === 'zh' ? 'zh_CN' : 'en_US'} />
+      <meta property="og:locale" content={language === 'zh' ? 'zh_CN' : 'en_US'} />
 
       {/* Twitter */}
       <meta name="twitter:card" content="summary_large_image" />

@@ -1,21 +1,50 @@
 export const description =
-  'Learn how to implement Server-Sent Events (SSE) in Robyn for real-time server-to-client communication.'
+  'Stream chatbot tokens to a browser with Robyn, an async generator and EventSource. Test the server-sent events endpoint with curl.'
 
-# Server-Sent Events (SSE)
+# How do I stream chatbot replies to a browser with Python?
 
-After learning about [form data handling](/documentation/en/api_reference/form_data), Batman realized he needed a way to push real-time updates to his crime monitoring dashboard. Criminals don't wait for Batman to refresh his browser!
+Use server-sent events (SSE) for one-way updates over HTTP. A Robyn handler returns `SSEResponse`, an async generator yields one `SSEMessage` per token, and the browser reads each message with `EventSource`. For two-way communication, use [WebSockets](/documentation/en/api_reference/websockets).
 
-He discovered Server-Sent Events (SSE) - a perfect solution for one-way communication from server to client over HTTP. SSE allows Batman to stream live data to his dashboard without the complexity of full bidirectional communication.
+## Run a token stream locally
 
-"This is exactly what I need for my crime alerts!" Batman exclaimed. "I can push updates to the dashboard instantly when new crimes are detected."
+[Install Robyn](/documentation/en/api_reference) and save this example as `app.py`. It simulates two tokens so you can test the stream without an API key.
 
-Server-Sent Events are ideal for:
-- Real-time notifications
-- Live data feeds
-- Progress updates
-- Chat applications (server-to-client only)
-- Dashboard updates
-- Log streaming
+```python
+import asyncio
+
+from robyn import Robyn, SSEMessage, SSEResponse
+
+app = Robyn(__file__)
+
+
+@app.get("/tokens")
+async def tokens(request):
+    async def generate():
+        for token in ("Hello", " world"):
+            await asyncio.sleep(0.2)
+            yield SSEMessage(token)
+        yield SSEMessage("done", event="end")
+
+    return SSEResponse(generate())
+
+
+if __name__ == "__main__":
+    app.start()
+```
+
+Run `python app.py`, then run `curl -N http://127.0.0.1:8080/tokens` in a second terminal. Expect two data messages and an `end` event. For live output, replace the loop and sleep with an `async for` loop over your provider's text stream.
+
+## Read the stream in a browser
+
+Open `http://127.0.0.1:8080/docs` and run this code in the browser console on that page. It connects to the same server and appends each token to the page. Closing the connection after the last event prevents the browser from reconnecting.
+
+```js
+const reply = document.createElement('p')
+document.body.prepend(reply)
+const stream = new EventSource('/tokens')
+stream.onmessage = (event) => reply.append(event.data)
+stream.addEventListener('end', () => stream.close())
+```
 
 ## How does it work?
 

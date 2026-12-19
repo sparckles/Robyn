@@ -1,25 +1,47 @@
 export const description =
-  'On this page, we’ll dive into the different fundamentals of building web applications with Robyn, including examples and best practices.'
+  'Build a JSON API with Python and Robyn, run the built-in server, verify the response with curl and open the generated OpenAPI documentation.'
 
+# How do I build a JSON API with Robyn?
 
-## Building Your First Robyn Application
-
-Robyn is the fastest Python web framework, combining Python's simplicity with Rust's performance. Whether you're building APIs, web services, or full-stack applications, Robyn makes it easy to get started and scale.
-
-### Quick Start
-
-Install Robyn and create your first application in minutes:
+[Install Robyn](/documentation/en/api_reference) in a Python 3.10 or newer virtual environment.
 
 ```bash
-pip install robyn
+python -m pip install robyn
 ```
+
+Save this example as `app.py` in an empty directory. Naming the file `robyn.py` would shadow the installed package.
+
+```python
+from robyn import Robyn
+
+app = Robyn(__file__)
+
+
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
+
+
+if __name__ == "__main__":
+    app.start()
+```
+
+Run `python app.py`. Robyn starts its own HTTP server on `127.0.0.1:8080`. Leave it running and use a second terminal to check the response.
+
+```bash
+curl -i http://127.0.0.1:8080/health
+```
+
+Expect HTTP 200 and `{"status":"ok"}`. Open `http://127.0.0.1:8080/docs` for Swagger UI or `/openapi.json` for the schema. Stop the server with Ctrl+C.
+
+To change the port, use `app.start(port=3000)` or set `ROBYN_PORT=3000`. The environment variable takes precedence. For the next step, [protect a route with a bearer token](/documentation/en/api_reference/authentication) or [stream events to a client](/documentation/en/api_reference/server_sent_events).
 
 ## Understanding Handler Types
 
 Robyn supports both synchronous and asynchronous request handlers, allowing you to choose the best approach for your use case:
 
-- **Synchronous handlers**: Perfect for CPU-bound operations, simple logic, or when you don't need to wait for external resources
-- **Asynchronous handlers**: Ideal for I/O-bound operations like database calls, HTTP requests, file operations, or any task that involves waiting
+- **Synchronous handlers** work well for short operations that do not need to await another service.
+- **Asynchronous handlers** can await a database client or HTTP call while other requests make progress.
 
 
 <Row>
@@ -28,7 +50,7 @@ Robyn supports both synchronous and asynchronous request handlers, allowing you 
 </Col>
   <Col sticky>
 
-    <CodeGroup title="Request" tag="GET" label="/hello_world">
+    <CodeGroup title="Request" tag="GET" label="/">
 
     ```python
     from robyn import Robyn, Request
@@ -39,7 +61,7 @@ Robyn supports both synchronous and asynchronous request handlers, allowing you 
     def h(request: Request):
         return "Hello, world"
 
-    app.start(port=8080, host="0.0.0.0") # host is optional, defaults to 127.0.0.1
+    app.start()  # Listens on 127.0.0.1:8080 by default
     ```
     </CodeGroup>
   </Col>
@@ -50,7 +72,7 @@ Robyn supports both synchronous and asynchronous request handlers, allowing you 
     **Asynchronous handlers** are ideal for database operations, HTTP requests, file I/O, or any operation that involves waiting:
   </Col>
   <Col sticky>
-    <CodeGroup title="Request" tag="GET" label="/hello_world">
+    <CodeGroup title="Request" tag="GET" label="/">
 
       ```python
       from robyn import Request
@@ -238,7 +260,7 @@ Robyn applications can be run in several ways, each optimized for different scen
     - `--workers N`: Multiple workers per process
   </Col>
   <Col sticky>
-    <CodeGroup title="Request" tag="GET" label="/hello_world">
+    <CodeGroup title="Command line">
       ```bash
       usage: app.py [-h] [--processes PROCESSES] [--workers WORKERS] [--log-level LOG_LEVEL] [--create] [--docs] [--open-browser] [--version]
 
@@ -317,7 +339,7 @@ Robyn applications can be run in several ways, each optimized for different scen
   </Col>
 
   <Col sticky>
-    <CodeGroup title="Request" tag="GET" label="/hello_world">
+    <CodeGroup title="Command line">
       ```bash
 
       usage: python -m robyn app.py [-h] [--processes PROCESSES] [--workers WORKERS] [--dev] [--log-level LOG_LEVEL] [--create] [--docs] [--open-browser] [--version]
@@ -730,7 +752,7 @@ Batman learned to customize response formats by returning dictionaries or using 
 </Col>
   <Col sticky>
 
-    <CodeGroup title="Request" tag="GET" label="/hello_world">
+    <CodeGroup title="Request" tag="POST" label="/dictionary">
 
     ```python
     from robyn import Request
@@ -757,7 +779,7 @@ To use the Response object, he wrote:
 </Col>
   <Col sticky>
 
-    <CodeGroup title="Request" tag="GET" label="/hello_world">
+    <CodeGroup title="Request" tag="GET" label="/response">
 
     ```python
     from robyn.robyn import Response, Request
@@ -779,7 +801,7 @@ Batman then wanted to return a binary output from his application. He could do t
 </Col>
   <Col sticky>
 
-    <CodeGroup title="Request" tag="GET" label="/hello_world">
+    <CodeGroup title="Request" tag="GET" label="/binary_output_response_sync">
 
     ```python
     from robyn import Request, Response
@@ -827,7 +849,7 @@ Either, by using the `headers` field in the `Response` object:
 <Col sticky>
 
 
-    <CodeGroup title="Request" tag="GET" label="/hello_world">
+    <CodeGroup title="Request" tag="GET" label="/">
 
     ```python
     from robyn import Request
@@ -852,7 +874,7 @@ Either, by using the `headers` field in the `Response` object:
 <Col>Or setting the Headers globally *per* router.</Col>
 
   <Col>
-    <CodeGroup title="Request" tag="GET" label="/hello_world">
+    <CodeGroup title="Python">
 
     ```python
     app.add_response_header("content-type", "application/json")
@@ -866,7 +888,7 @@ Either, by using the `headers` field in the `Response` object:
 </Col>
 <Col>
 
-    <CodeGroup title="Request" tag="GET" label="/hello_world">
+    <CodeGroup title="Python">
 
     ```python
     app.set_response_header("content-type", "application/json")
@@ -879,7 +901,7 @@ Either, by using the `headers` field in the `Response` object:
 To prevent the headers from getting applied to certain endpoints, you can use the `exclude_response_headers_for` function.
 </Col>
 <Col>
-    <CodeGroup title="Request" tag="GET" label="/hello_world">
+    <CodeGroup title="Python">
 
     ```python
     app.exclude_response_headers_for(["/login", "/signup"])
@@ -897,7 +919,7 @@ Robyn provides a complete cookie API following RFC 6265. Set cookies using the `
 </Col>
 <Col sticky>
 
-    <CodeGroup title="Request" tag="GET" label="/hello_world">
+    <CodeGroup title="Request" tag="GET" label="/">
 
     ```python
     from robyn import Request, Response, Headers
@@ -1023,7 +1045,7 @@ Either, by using the `headers` field in the `Request` object:
 <Col sticky>
 
 
-    <CodeGroup title="Request" tag="GET" label="/hello_world">
+    <CodeGroup title="Request" tag="GET" label="/">
 
     ```python
     from robyn import Request
@@ -1056,7 +1078,7 @@ Or by using the global Request Headers:
 <Col sticky>
 
 
-    <CodeGroup title="Request" tag="GET" label="/hello_world">
+    <CodeGroup title="Python">
 
     ```python
     app.add_request_header("server", "robyn")
@@ -1072,7 +1094,7 @@ Or by using the global Request Headers:
 <Col sticky>
 
 
-    <CodeGroup title="Request" tag="GET" label="/hello_world">
+    <CodeGroup title="Python">
 
     ```python
     app.set_request_header("server", "robyn")
@@ -1092,7 +1114,7 @@ After learning about response formats and headers, Batman learned to set status 
 </Col>
   <Col sticky>
 
-    <CodeGroup title="Request" tag="GET" label="/hello_world">
+    <CodeGroup title="Request" tag="GET" label="/response">
 
     ```python
     from robyn import status_codes, Request
