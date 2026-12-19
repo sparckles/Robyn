@@ -40,6 +40,8 @@ def request_for(engine, model, prompt):
 
 def unpack(engine, data):
     raw = data["content"][0]["text"] if engine == "Claude" else data["choices"][0]["message"]["content"]
+    if not isinstance(raw, str):
+        raise TypeError("Expected text in the provider response")
     result = json.loads(raw.strip().removeprefix("```json").removesuffix("```"))
     return {
         "raw": raw,
@@ -80,7 +82,7 @@ def main():
                 **q,
                 "engine": args.engine,
                 "model": args.model,
-                "resolved_model": data.get("model"),
+                "resolved_model": data.get("model") if isinstance(data, dict) else None,
                 "surface": "api",
                 "time": time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime()),
             }

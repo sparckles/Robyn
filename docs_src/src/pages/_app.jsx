@@ -39,15 +39,18 @@ export default function App({ Component, pageProps, router }) {
   let router_ = useRouter()
 
   useEffect(() => {
-    // Next resets lang to the router locale before routeChangeComplete.
+    // Next also resets lang during query hydration, without routeChangeComplete.
+    const root = document.documentElement
+    const language = docLanguage(router.pathname) || 'en'
     function syncLanguage() {
-      document.documentElement.lang = docLanguage(Router.pathname) || 'en'
+      if (root.lang !== language) root.lang = language
     }
 
     syncLanguage()
-    Router.events.on('routeChangeComplete', syncLanguage)
-    return () => Router.events.off('routeChangeComplete', syncLanguage)
-  }, [])
+    const observer = new MutationObserver(syncLanguage)
+    observer.observe(root, { attributes: true, attributeFilter: ['lang'] })
+    return () => observer.disconnect()
+  }, [router.pathname])
 
   if (router_.pathname.includes('documentation')) {
     return (

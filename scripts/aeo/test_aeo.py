@@ -1,8 +1,11 @@
 import json
 import unittest
+from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from collect import ENDPOINTS, request_for, unpack
+from collect import ENDPOINTS, main, request_for, unpack
 from report import DECK, report, summarize
 
 
@@ -56,6 +59,26 @@ class VisibilityTests(unittest.TestCase):
         self.assertEqual(len(report([row, dict(row, surface="app")])), 2)
         with self.assertRaises(ValueError):
             report([row, row])
+
+    def test_collection_continues_after_null_content(self):
+        malformed = {"choices": [{"message": {"content": None}}]}
+        raw = json.dumps({"answer": "It depends.", "mentioned": [], "recommended": [], "urls": []})
+        valid = {"choices": [{"message": {"content": raw}}]}
+        responses = [StringIO(json.dumps(data)) for data in (malformed, valid)]
+        with TemporaryDirectory() as directory:
+            output = Path(directory) / "answers.jsonl"
+            args = ["collect.py", str(output), "--engine", "OpenAI", "--model", "fixture", "--limit", "2"]
+            with (
+                patch("sys.argv", args),
+                patch.dict("os.environ", OPENAI_API_KEY="test"),
+                patch("collect.urlopen", side_effect=responses),
+                patch("collect.time.sleep"),
+            ):
+                main()
+            first, second = map(json.loads, output.read_text().splitlines())
+        self.assertEqual(first["unparsed"], malformed)
+        self.assertEqual(second["answer"], "It depends.")
+        self.assertNotEqual(first["id"], second["id"])
 
     def test_adapters_offline(self):
         raw = json.dumps({"answer": "It depends.", "mentioned": [], "recommended": [], "urls": []})
