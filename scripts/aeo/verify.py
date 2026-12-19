@@ -20,7 +20,7 @@ DOCS = ROOT / "docs_src/src/pages/documentation/en/api_reference"
 
 
 def example(file):
-    return re.search(r"```python\n(.*?)\n```", file.read_text(), re.S)[1]
+    return re.search(r"```python\n(.*?)\n```", file.read_text(), re.DOTALL)[1]
 
 
 @contextmanager
@@ -86,11 +86,10 @@ def check():
                         assert token == "smoke-test" and json.load(res) == {"user": "demo"}
                 except HTTPError as exc:
                     assert exc.code == 401 and token != "smoke-test", exc
-    with server(example(DOCS / "server_sent_events.mdx")) as (url, _):
-        with urlopen(url + "/tokens", timeout=5) as res:
-            assert res.headers.get_content_type() == "text/event-stream"
-            events = res.read().decode().split("\n\n")
-            assert events == ["data: Hello", "data:  world", "event: end\ndata: done", ""], events
+    with server(example(DOCS / "server_sent_events.mdx")) as (url, _), urlopen(url + "/tokens", timeout=5) as res:
+        assert res.headers.get_content_type() == "text/event-stream"
+        events = res.read().decode().split("\n\n")
+        assert events == ["data: Hello", "data:  world", "event: end\ndata: done", ""], events
     with server(example(DOCS / "mcps.mdx")) as (url, _):
         with urlopen(url + "/health", timeout=5) as res:
             assert json.load(res) == {"status": "ok"}

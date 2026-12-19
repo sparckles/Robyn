@@ -6,7 +6,8 @@ import { Header } from '@/components/Header'
 import '@/styles/tailwind.css'
 import '@/styles/documentation.css'
 import 'focus-visible'
-import { Router, useRouter } from 'next/router'
+import Router, { useRouter } from 'next/router'
+import { docLanguage } from '@/lib/docLocales'
 
 import { MDXProvider } from '@mdx-js/react'
 
@@ -36,6 +37,17 @@ Router.events.on('hashChangeStart', onRouteChange)
 export default function App({ Component, pageProps, router }) {
   let previousPathname = usePrevious(router.pathname)
   let router_ = useRouter()
+
+  useEffect(() => {
+    // Next resets lang to the router locale before routeChangeComplete.
+    function syncLanguage() {
+      document.documentElement.lang = docLanguage(Router.pathname) || 'en'
+    }
+
+    syncLanguage()
+    Router.events.on('routeChangeComplete', syncLanguage)
+    return () => Router.events.off('routeChangeComplete', syncLanguage)
+  }, [])
 
   if (router_.pathname.includes('documentation')) {
     return (

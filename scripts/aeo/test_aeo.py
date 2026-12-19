@@ -7,16 +7,16 @@ from report import DECK, report, summarize
 
 
 def sample(key, names, recommendations, urls):
-    return dict(
-        id=key,
-        engine="test",
-        surface="api",
-        model="fixture",
-        answer=" or ".join(names) or "It depends.",
-        mentioned=names,
-        recommended=recommendations,
-        urls=urls,
-    )
+    return {
+        "id": key,
+        "engine": "test",
+        "surface": "api",
+        "model": "fixture",
+        "answer": " or ".join(names) or "It depends.",
+        "mentioned": names,
+        "recommended": recommendations,
+        "urls": urls,
+    }
 
 
 class VisibilityTests(unittest.TestCase):
@@ -36,8 +36,8 @@ class VisibilityTests(unittest.TestCase):
             ]
         )
         self.assertEqual(stats["discovery"], 3)
-        self.assertEqual(stats["rates"], dict(mention=2 / 3, recommendation=1 / 3, source=1 / 3))
-        self.assertEqual(stats["positions"]["UK-solo-cost-plain"], dict(mention=2, recommendation=None, source=1))
+        self.assertEqual(stats["rates"], {"mention": 2 / 3, "recommendation": 1 / 3, "source": 1 / 3})
+        self.assertEqual(stats["positions"]["UK-solo-cost-plain"], {"mention": 2, "recommendation": None, "source": 1})
         self.assertEqual(stats["recommendation_share"]["new"], 1 / 3)
         self.assertEqual(stats["no_recommendation"], ["UK-solo-rust-plain"])
         self.assertIn("brand-setup", stats["branded_review"])
@@ -47,7 +47,7 @@ class VisibilityTests(unittest.TestCase):
         row["answer"] = "Read [the docs](https://robyn.tech/documentation/en)."
         stats = summarize([row])
         self.assertEqual(stats["cited_without_recommendation"], [row["id"]])
-        self.assertEqual(stats["rates"], dict(mention=0, recommendation=0, source=1))
+        self.assertEqual(stats["rates"], {"mention": 0, "recommendation": 0, "source": 1})
         self.assertIsNone(stats["recommendation_share"]["robyn"])
 
     def test_bad_annotation_and_separate_surfaces(self):
@@ -58,7 +58,7 @@ class VisibilityTests(unittest.TestCase):
             report([row, row])
 
     def test_adapters_offline(self):
-        raw = json.dumps(dict(answer="It depends.", mentioned=[], recommended=[], urls=[]))
+        raw = json.dumps({"answer": "It depends.", "mentioned": [], "recommended": [], "urls": []})
         for engine, (key, url) in ENDPOINTS.items():
             with patch.dict("os.environ", {key: "test"}):
                 request = request_for(engine, "fixture", "Which framework?")

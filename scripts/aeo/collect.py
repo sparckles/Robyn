@@ -4,7 +4,6 @@ import argparse
 import json
 import os
 import time
-from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -28,13 +27,13 @@ def request_for(engine, model, prompt):
     if not os.getenv(key):
         raise SystemExit(f"Missing {key}")
     headers = {"Content-Type": "application/json"}
-    body = dict(model=model, messages=[dict(role="user", content=prompt)])
+    body = {"model": model, "messages": [{"role": "user", "content": prompt}]}
     if engine == "Claude":
         headers.update({"x-api-key": os.environ[key], "anthropic-version": "2023-06-01"})
         body.update(system=FORMAT, max_tokens=450)
     else:
         headers["Authorization"] = "Bearer " + os.environ[key]
-        body["messages"].insert(0, dict(role="system", content=FORMAT))
+        body["messages"].insert(0, {"role": "system", "content": FORMAT})
         body["max_completion_tokens" if engine == "OpenAI" else "max_tokens"] = 600
     return Request(url, json.dumps(body).encode(), headers=headers)
 
@@ -42,14 +41,14 @@ def request_for(engine, model, prompt):
 def unpack(engine, data):
     raw = data["content"][0]["text"] if engine == "Claude" else data["choices"][0]["message"]["content"]
     result = json.loads(raw.strip().removeprefix("```json").removesuffix("```"))
-    return dict(
-        raw=raw,
-        answer=result["answer"],
-        mentioned=result["mentioned"],
-        recommended=result["recommended"],
-        urls=result["urls"],
-        citations=data.get("citations", []),
-    )
+    return {
+        "raw": raw,
+        "answer": result["answer"],
+        "mentioned": result["mentioned"],
+        "recommended": result["recommended"],
+        "urls": result["urls"],
+        "citations": data.get("citations", []),
+    }
 
 
 def main():
@@ -77,7 +76,14 @@ def main():
                     data = json.load(response)
             except HTTPError as error:
                 raise SystemExit(f"{q['id']}: {args.engine} returned HTTP {error.code}. Stopping the batch.") from None
-            row = dict(**q, engine=args.engine, model=args.model, resolved_model=data.get("model"), surface="api", time=datetime.now(timezone.utc).isoformat())
+            row = {
+                **q,
+                "engine": args.engine,
+                "model": args.model,
+                "resolved_model": data.get("model"),
+                "surface": "api",
+                "time": time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime()),
+            }
             try:
                 row.update(unpack(args.engine, data))
             except (KeyError, IndexError, ValueError, TypeError):

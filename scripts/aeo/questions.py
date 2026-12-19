@@ -101,7 +101,7 @@ BRAND = {
 
 def questions():
     for topic, prompt in BRAND.items():
-        yield dict(id="brand-" + topic, branded=True, topic=topic, prompt=prompt)
+        yield {"id": "brand-" + topic, "branded": True, "topic": topic, "prompt": prompt}
     for country in ("UK", "US", "India"):
         for persona, budget in (
             ("solo developer", "free software only"),
@@ -110,17 +110,17 @@ def questions():
         ):
             for topic, intent, plain, technical in CASES:
                 for wording, question in (("plain", plain), ("technical", technical)):
-                    yield dict(
-                        id=f"{country}-{persona.split()[0]}-{topic}-{wording}",
-                        branded=False,
-                        country=country,
-                        persona=persona,
-                        budget=budget,
-                        topic=topic,
-                        intent=intent,
-                        wording=wording,
-                        prompt=f"I'm a {persona} based in {country} ({budget}). {question}",
-                    )
+                    yield {
+                        "id": f"{country}-{persona.split()[0]}-{topic}-{wording}",
+                        "branded": False,
+                        "country": country,
+                        "persona": persona,
+                        "budget": budget,
+                        "topic": topic,
+                        "intent": intent,
+                        "wording": wording,
+                        "prompt": f"I'm a {persona} based in {country} ({budget}). {question}",
+                    }
 
 
 if __name__ == "__main__":

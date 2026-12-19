@@ -32,7 +32,7 @@ def annotate(row):
     mentions = list(dict.fromkeys(n.strip().casefold() for n in row["mentioned"]))
     picks = list(dict.fromkeys(n.strip().casefold() for n in row["recommended"]))
     body = re.sub(r"https?://\S+", "", row["answer"])
-    if not set(picks) <= set(mentions) or bool(re.search(r"\brobyn\b", body, re.I)) != ("robyn" in mentions):
+    if not set(picks) <= set(mentions) or bool(re.search(r"\brobyn\b", body, re.IGNORECASE)) != ("robyn" in mentions):
         raise ValueError("inconsistent annotations")
     inline = [url.rstrip(".,;:") for url in re.findall(r"https?://[^\s<>\]\)]+", row["answer"])]
     urls = list(dict.fromkeys(row["urls"] + row.get("citations", []) + inline))
@@ -56,35 +56,35 @@ def summarize(rows):
             review[key] = str(error)
             continue
         if question["branded"]:
-            branded[key] = dict(answer=row["answer"], urls=urls)
+            branded[key] = {"answer": row["answer"], "urls": urls}
             continue
         mentions.update(names)
         picks.update(recs)
         sources[key] = urls
         domains.update({urlsplit(url).hostname for url in urls})
-        positions[key] = dict(
-            mention=names.index("robyn") + 1 if "robyn" in names else None,
-            recommendation=recs.index("robyn") + 1 if "robyn" in recs else None,
-            source=next((i for i, url in enumerate(urls, 1) if owned(url)), None),
-        )
+        positions[key] = {
+            "mention": names.index("robyn") + 1 if "robyn" in names else None,
+            "recommendation": recs.index("robyn") + 1 if "robyn" in recs else None,
+            "source": next((i for i, url in enumerate(urls, 1) if owned(url)), None),
+        }
         if not recs:
             no_pick.append(key)
     n = len(positions)
     rates = {field: sum(bool(p[field]) for p in positions.values()) / n if n else None for field in ("mention", "recommendation", "source")}
-    return dict(
-        discovery=n,
-        rates=rates,
-        mentions=mentions,
-        recommendations=picks,
-        recommendation_share={name: picks[name] / picks.total() if picks else None for name in set(mentions) | {"robyn"}},
-        citation_domains=dict(domains.most_common()),
-        source_urls=sources,
-        cited_without_recommendation=[key for key, ranks in positions.items() if ranks["source"] and not ranks["recommendation"]],
-        no_recommendation=no_pick,
-        positions=positions,
-        branded_review=branded,
-        invalid=review,
-    )
+    return {
+        "discovery": n,
+        "rates": rates,
+        "mentions": mentions,
+        "recommendations": picks,
+        "recommendation_share": {name: picks[name] / picks.total() if picks else None for name in set(mentions) | {"robyn"}},
+        "citation_domains": dict(domains.most_common()),
+        "source_urls": sources,
+        "cited_without_recommendation": [key for key, ranks in positions.items() if ranks["source"] and not ranks["recommendation"]],
+        "no_recommendation": no_pick,
+        "positions": positions,
+        "branded_review": branded,
+        "invalid": review,
+    }
 
 
 def report(rows):
