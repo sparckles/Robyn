@@ -4,7 +4,7 @@ import asyncio
 import inspect
 import logging
 
-import orjson
+import meteorjson
 
 from robyn._param_utils import QueryParamValidationError, resolve_individual_params
 from robyn.robyn import FunctionInfo, QueryParams, WebSocketConnector
@@ -59,7 +59,7 @@ class WebSocketAdapter:
     async def receive_json(self):
         """Receive and decode JSON data (from a text or binary frame).
         Raises WebSocketDisconnect when the connection is closed."""
-        return orjson.loads(await self._receive())
+        return meteorjson.loads(await self._receive())
 
     async def send_text(self, data: str):
         """Send text data to this WebSocket client."""
@@ -71,7 +71,7 @@ class WebSocketAdapter:
 
     async def send_json(self, data):
         """Send JSON data to this WebSocket client."""
-        await self.send_text(orjson.dumps(data).decode())
+        await self.send_text(meteorjson.dumps(data).decode())
 
     async def broadcast(self, data):
         """Broadcast to all connected WebSocket clients on this endpoint.

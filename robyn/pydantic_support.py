@@ -11,7 +11,7 @@ no pydantic imports at module scope.
 import inspect
 from typing import Any, Optional, Tuple
 
-import orjson
+import meteorjson
 
 __all__ = [
     "is_pydantic_available",
@@ -172,7 +172,7 @@ def serialize_pydantic_response(res) -> Optional[str]:
     if isinstance(res, _BaseModel):
         return res.model_dump_json()
     if isinstance(res, list) and res and isinstance(res[0], _BaseModel):
-        return orjson.dumps([item.model_dump(mode="python") for item in res]).decode("utf-8")
+        return meteorjson.dumps([item.model_dump(mode="python") for item in res]).decode("utf-8")
     return None
 
 

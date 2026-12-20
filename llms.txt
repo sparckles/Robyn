@@ -235,7 +235,7 @@ pytest
 
 - **PyO3**: Rust-Python bindings
 - **actix-web**: Rust HTTP server (via cookie crate)
-- **orjson**: Fast JSON serialization
+- **meteorjson**: Fast JSON serialization
 - **multiprocess**: Multi-process support
 - **uvloop**: Fast event loop (non-Windows)
 - **watchdog**: File watching for hot reload

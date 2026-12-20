@@ -1,6 +1,6 @@
 from typing import Any, Dict, List, Union
 
-import orjson
+import meteorjson
 
 
 def jsonify(data: Union[Dict[str, Any], List[Any]]) -> str:
@@ -10,6 +10,6 @@ def jsonify(data: Union[Dict[str, Any], List[Any]]) -> str:
     Attributes:
         data: dict or list to serialize as JSON response
     """
-    output_binary = orjson.dumps(data)
+    output_binary = meteorjson.dumps(data)
     output_str = output_binary.decode("utf-8")
     return output_str
