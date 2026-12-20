@@ -1,8 +1,5 @@
 use actix_multipart::Multipart;
-use actix_web::{
-    web::{self, BytesMut},
-    Error, HttpRequest,
-};
+use actix_web::{web, Error, HttpRequest};
 use futures_util::StreamExt as _;
 use pyo3::types::{PyBytes, PyDict, PyList, PyString};
 use pyo3::{exceptions::PyValueError, prelude::*, IntoPyObject};
@@ -160,12 +157,13 @@ impl Request {
 
             body_local
         } else {
-            let mut body_local = BytesMut::new();
+            // Accumulate directly into the Vec owned by Request.
+            let mut body_local = Vec::new();
             while let Some(chunk) = payload.next().await {
                 let chunk = chunk.expect("Failed to read chunk from payload");
                 body_local.extend_from_slice(&chunk);
             }
-            body_local.freeze().to_vec()
+            body_local
         };
 
         let route_path = {
