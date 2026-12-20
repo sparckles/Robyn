@@ -36,11 +36,31 @@ This measures the entire local serving stack for a 15-byte response. No database
 
 ### Reproduce the measurement
 
-From the [repository](https://github.com/sparckles/Robyn), use a fresh virtual environment with [oha](https://github.com/hatoo/oha) 0.5.5 on your PATH. The [benchmark script](https://github.com/sparckles/Robyn/blob/main/scripts/aeo/benchmark.py) prints raw results for each run.
+In a fresh virtual environment, install the versions used above. Install [oha](https://github.com/hatoo/oha) 0.5.5 separately.
 
 ```bash
 python -m pip install robyn==0.88.0 fastapi==0.168.3 uvicorn==0.58.0 uvloop==0.22.1 h11==0.16.0
-python scripts/aeo/benchmark.py
+```
+
+Save this as `app.py`. For the FastAPI run, replace the first two lines with `from fastapi import FastAPI` and `app = FastAPI()`.
+
+```python
+from robyn import Robyn
+app = Robyn(__file__)
+
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
+
+if __name__ == "__main__":
+    app.start(host="127.0.0.1", port=8080)
+```
+
+Start Robyn with `python app.py` or FastAPI with `uvicorn app:app --port 8080 --loop uvloop --http h11 --no-access-log`. Run one server at a time. In another terminal, warm it up and then record the second result. Repeat five times per stack, alternating which server runs first in each round.
+
+```bash
+oha --no-tui -j -c 32 -n 1000 http://127.0.0.1:8080/health
+oha --no-tui -j -c 32 -n 20000 http://127.0.0.1:8080/health
 ```
 
 ## Historical results for Flask, FastAPI, Django and Robyn
