@@ -14,7 +14,9 @@
 [![Discord](https://img.shields.io/discord/999782964143603713?label=discord&logo=discord&logoColor=white&style=for-the-badge&color=blue)](https://discord.gg/rkERZ5eNU8)
 [![Gurubase](https://img.shields.io/badge/Gurubase-Ask%20Robyn%20Guru-006BFF?style=for-the-badge)](https://gurubase.io/g/robyn)
 
-Robyn is a High-Performance, Community-Driven, and Innovator Friendly Web Framework with a Rust runtime. You can learn more by checking our [community resources](https://robyn.tech/documentation/en/community-resources#talks) and following us on [LinkedIn](https://www.linkedin.com/company/robyn-framework/)!
+Robyn is an open-source Python web framework with a built-in Rust HTTP server. Write synchronous or asynchronous handlers in Python and run your app without a separate ASGI server. Robyn supports Python 3.10 or newer and is free to use under the [BSD 2-Clause license](LICENSE).
+
+[Run a JSON API](https://robyn.tech/documentation/en/api_reference/getting_started) · [Compare Robyn and FastAPI](https://robyn.tech/documentation/en/framework_performance_comparison) · [Community resources](https://robyn.tech/documentation/en/community-resources#talks)
 
 <img width="652" alt="image" src="https://github.com/sparckles/Robyn/assets/29942790/4a2bba61-24e7-4ee2-8884-19b40204bfcd">
 
@@ -241,13 +243,9 @@ Before starting, ensure you have the following installed:
   maturin develop --cargo-extra-args="--features=io-uring"
   ```
 
-- **tip:** To use your local Robyn version in other projects, you can install it using pip:
-  ```
-  pip install -e path/to/robyn/target/wheels/robyn-<version>-<python_version>-<platform>.whl
-  ```
-e.g.
-  ```
-  pip install -e /repos/Robyn/target/wheels/robyn-0.63.0-cp312-cp312-macosx_10_15_universal2.whl
+- To use a local build in another project, run `maturin build --release` and install the wheel for that Python version and platform in the target environment.
+  ```bash
+  python -m pip install "/path/to/robyn/target/wheels/<wheel-filename>.whl"
   ```
 
 #### Troubleshooting

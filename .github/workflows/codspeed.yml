@@ -19,7 +19,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
-          python-version: "3.10"
+          python-version: "3.13"
 
       - name: Install uv
         uses: astral-sh/setup-uv@v6
@@ -29,11 +29,13 @@ jobs:
       - name: Install the project + deps.
         run: |
           echo "# Syncing Project + Installing project."
-          uv sync --dev --group test --verbose
+          uv sync --python 3.13 --dev --group test --verbose
 
       - name: Run benchmarks
         uses: CodSpeedHQ/action@v3.5.0
         with:
           token: ${{ secrets.CODSPEED_TOKEN }}
-          run: uv run pytest integration_tests --codspeed
+          # HTTP benchmarks spend much of their time in system calls.
+          mode: walltime
+          run: uv run --no-sync pytest integration_tests --codspeed
 

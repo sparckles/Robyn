@@ -40,7 +40,7 @@ Within each process, multiple worker threads provide concurrency:
     python app.py --dev
     
     # Development with custom port
-    python app.py --dev --port 3000
+    ROBYN_PORT=3000 python app.py --dev
     ```
     </CodeGroup>
   </Col>
@@ -142,7 +142,7 @@ Within each process, multiple worker threads provide concurrency:
     
     # Install system dependencies
     RUN apt-get update && apt-get install -y \
-        build-essential \
+        build-essential curl \
         && rm -rf /var/lib/apt/lists/*
     
     # Set working directory
@@ -163,7 +163,8 @@ Within each process, multiple worker threads provide concurrency:
         CMD curl -f http://localhost:8080/health || exit 1
     
     # Run application with optimized settings
-    CMD ["python", "app.py", "--fast", "--host", "0.0.0.0", "--port", "8080"]
+    ENV ROBYN_HOST=0.0.0.0 ROBYN_PORT=8080
+    CMD ["python", "app.py", "--fast"]
     ```
     
     ```yaml
@@ -177,7 +178,6 @@ Within each process, multiple worker threads provide concurrency:
         environment:
           - ROBYN_HOST=0.0.0.0
           - ROBYN_PORT=8080
-          - ROBYN_LOG_LEVEL=INFO
         restart: unless-stopped
         deploy:
           resources:
@@ -294,8 +294,6 @@ Within each process, multiple worker threads provide concurrency:
               value: "0.0.0.0"
             - name: ROBYN_PORT
               value: "8080"
-            - name: ROBYN_LOG_LEVEL
-              value: "INFO"
             resources:
               requests:
                 memory: "256Mi"
@@ -595,32 +593,18 @@ Within each process, multiple worker threads provide concurrency:
     export DEBUG=false
     export ENVIRONMENT=production
     
-    # Start application with environment config
-    python app.py
+    # Pass process, worker and logging settings as CLI arguments
+    python app.py --processes "$ROBYN_PROCESSES" --workers "$ROBYN_WORKERS" --log-level "$ROBYN_LOG_LEVEL"
     ```
-    
+
     ```python
-    # app.py - Using environment variables
-    import os
+    # app.py reads ROBYN_HOST and ROBYN_PORT in app.start()
     from robyn import Robyn
-    
+
     app = Robyn(__file__)
-    
-    # Configuration from environment
-    HOST = os.getenv("ROBYN_HOST", "127.0.0.1")
-    PORT = int(os.getenv("ROBYN_PORT", "8080"))
-    PROCESSES = int(os.getenv("ROBYN_PROCESSES", "1"))
-    WORKERS = int(os.getenv("ROBYN_WORKERS", "1"))
-    LOG_LEVEL = os.getenv("ROBYN_LOG_LEVEL", "INFO")
-    
+
     if __name__ == "__main__":
-        app.start(
-            host=HOST,
-            port=PORT,
-            processes=PROCESSES,
-            workers=WORKERS,
-            log_level=LOG_LEVEL
-        )
+        app.start()
     ```
     </CodeGroup>
   </Col>

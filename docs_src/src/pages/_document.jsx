@@ -1,4 +1,5 @@
 import { Head, Html, Main, NextScript } from 'next/document'
+import { docLanguage } from '@/lib/docLocales'
 import { Analytics } from '@vercel/analytics/react'
 
 const modeScript = `
@@ -41,7 +42,7 @@ const SITE_URL = (
 ).replace(/\/+$/, '')
 
 export default function Document({ __NEXT_DATA__ }) {
-  const locale = __NEXT_DATA__?.locale || 'en'
+  const locale = docLanguage(__NEXT_DATA__?.page || '') || 'en'
 
   return (
     <Html className="h-full antialiased" lang={locale}>

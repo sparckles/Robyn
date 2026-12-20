@@ -6,7 +6,8 @@ import { Header } from '@/components/Header'
 import '@/styles/tailwind.css'
 import '@/styles/documentation.css'
 import 'focus-visible'
-import { Router, useRouter } from 'next/router'
+import Router, { useRouter } from 'next/router'
+import { docLanguage } from '@/lib/docLocales'
 
 import { MDXProvider } from '@mdx-js/react'
 
@@ -36,6 +37,20 @@ Router.events.on('hashChangeStart', onRouteChange)
 export default function App({ Component, pageProps, router }) {
   let previousPathname = usePrevious(router.pathname)
   let router_ = useRouter()
+
+  useEffect(() => {
+    // Next also resets lang during query hydration, without routeChangeComplete.
+    const root = document.documentElement
+    const language = docLanguage(router.pathname) || 'en'
+    function syncLanguage() {
+      if (root.lang !== language) root.lang = language
+    }
+
+    syncLanguage()
+    const observer = new MutationObserver(syncLanguage)
+    observer.observe(root, { attributes: true, attributeFilter: ['lang'] })
+    return () => observer.disconnect()
+  }, [router.pathname])
 
   if (router_.pathname.includes('documentation')) {
     return (

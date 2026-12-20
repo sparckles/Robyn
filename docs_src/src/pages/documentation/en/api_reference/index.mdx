@@ -1,50 +1,29 @@
 export const description =
-  'On this page, we’ll dive into the different conversation endpoints you can use to manage conversations programmatically.'
+  'Install Robyn on Python 3.10 or newer with pip or conda. Add Pydantic validation or Jinja2 templates only if your app needs them.'
 
-Once upon a time in the city of Gotham, there was a powerful superhero named Robyn. Robyn had a unique set of abilities that allowed it to fetch information from the far corners of the internet. It could send requests and receive responses at lightning speed, and its prowess was admired by developers everywhere.
+# How do I install Robyn for Python?
 
-One day, Batman approached Robyn for help with building a web application. Batman had heard about Robyn's powerful features and wanted to harness them to create a remarkable application. Batman was looking for an ally and in Robyn, he found the best one!
+Use Python 3.10 or newer. The [PyPI package](https://pypi.org/project/robyn/) is `robyn`. A compatible wheel includes the Rust runtime, so you can write and run your app entirely in Python.
 
+## Install with pip
 
-## Installing Robyn
+Create an isolated environment and activate it. On Windows PowerShell, replace the second command with `.venv\Scripts\Activate.ps1`.
 
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install robyn
+python -c "from importlib.metadata import version; print(version('robyn'))"
+```
 
-Robyn is a Python library that you can install using `pip` or `conda`
+For conda, use `conda install -c conda-forge robyn` instead.
 
-  <CodeGroup title="installation">
+## What is included?
 
-  ```bash {{ title: 'pip' }}
-  pip install robyn
-  ```
+The base package includes an HTTP server, routing, WebSockets, middleware and OpenAPI documentation. These optional pip extras install additional libraries.
 
-  ```bash {{ title: 'conda' }}
-  conda install robyn -c conda-forge
-  ```
-  </CodeGroup>
+- `python -m pip install "robyn[pydantic]"` adds [Pydantic validation](/documentation/en/api_reference/pydantic).
+- `python -m pip install "robyn[templating]"` adds [Jinja2 templates](/documentation/en/api_reference/templating).
+- `python -m pip install "robyn[all]"` installs both.
 
-While there are other more extensions of Robyn like
-
-  <CodeGroup title="installation">
-
-  ```bash {{ title: 'pip' }}
-  pip install "robyn[templating]"
-  ```
-
-  ```bash {{ title: 'conda' }}
-  conda install "robyn[templating]" -c conda-forge
-  ```
-  </CodeGroup>
-
-
-
-It is recommended to install the base package first and then install the extensions as needed.
-
-## What's next?
-
-Now, we can start using Robyn to build our application.
-
-
-- [Getting Started](/documentation/en/api_reference/getting_started)
-
-
-
+[Run a JSON API](/documentation/en/api_reference/getting_started) or [compare Robyn with FastAPI](/documentation/en/framework_performance_comparison).

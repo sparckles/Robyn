@@ -417,51 +417,29 @@ The parameter injection system works in two phases:
   </Col>
 </Row>
 
-### SubRouter Middleware
+### Can I use async bearer authentication on nested routers?
 
-<Row>
-  <Col>
-    Configure authentication handlers on SubRouters and apply authentication to routes using `auth_required=True`.
-  </Col>
-  <Col sticky>
-    <CodeGroup title="SubRouter Middleware">
-    ```python
-    from robyn import SubRouter
-    from robyn.authentication import AuthenticationHandler
-    
-    # Admin routes with authentication
-    admin = SubRouter(prefix="/admin")
-    
-    class AdminAuth(AuthenticationHandler):
-        def authenticate(self, request):
-            auth_header = request.headers.get("authorization", "")
-            if not auth_header.startswith("Bearer "):
-                return None
-            
-            token = auth_header[7:]  # Remove "Bearer "
-            return self.validate_admin_token(token)
-        
-        def validate_admin_token(self, token):
-            # Your token validation logic
-            if token == "admin-secret-token":
-                return {"user": "admin"}  # Return identity object
-            return None
-    
-    # Configure the authentication handler for this SubRouter
-    admin.configure_authentication(AdminAuth())
-    
-    # Routes must explicitly require authentication with auth_required=True
-    @admin.get("/users", auth_required=True)
-    def admin_users():
-        return {"admin_users": ["user1", "user2"]}
-    
-    @admin.delete("/users/:id", auth_required=True)
-    def delete_user(path_params):
-        return {"deleted": path_params["id"]}
-    ```
-    </CodeGroup>
-  </Col>
-</Row>
+Yes. A `SubRouter` inherits its parent's authentication handler unless it has its own. Set `auth_required=True` on each protected route. The handler can implement `async def authenticate` to await a database or identity provider.
+
+To try this, add the following code to the [bearer token example](/documentation/en/api_reference/authentication) before its `if __name__` block. Both `/me` and `/api/admin/me` accept the same demo token.
+
+```python
+from robyn import SubRouter
+
+api = SubRouter(prefix="/api")
+admin = SubRouter(prefix="/admin")
+
+
+@admin.get("/me", auth_required=True)
+async def admin_me(request: Request):
+    return {"user": request.identity.claims["user"]}
+
+
+api.include_router(admin)
+app.include_router(api)
+```
+
+A route prefix does not grant or check admin permissions. Check the required role in your application before returning privileged data.
 
 ## Route Testing and Debugging
 
@@ -563,6 +541,6 @@ The parameter injection system works in two phases:
 
 Now that you've mastered advanced routing, explore other Robyn features:
 
-- [Middleware Development Guide](/documentation/en/api_reference/middlewares_advanced)
-- [Performance Optimization](/documentation/en/api_reference/performance_optimization)
-- [WebSocket Advanced Features](/documentation/en/api_reference/websockets_advanced)
+- [Middleware Development Guide](/documentation/en/api_reference/middlewares)
+- [Performance Optimization](/documentation/en/api_reference/scaling)
+- [WebSocket Advanced Features](/documentation/en/api_reference/websockets)

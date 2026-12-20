@@ -3,7 +3,7 @@ import { ApiDocs } from '@/components/documentation/ApiDocs'
 import { HeroPattern } from '@/components/documentation/HeroPattern'
 
 export const description =
-  'Welcome to the Robyn API documentation. You will find comprehensive guides and documentation to help you start working with Robyn as quickly as possible, as well as support if you get stuck.'
+  'Run a Python API with the built-in Rust server, add authentication and streaming, or compare Robyn with FastAPI.'
 
 export const sections = [
   { title: 'Example Application', id: 'guides' },
@@ -13,10 +13,17 @@ export const sections = [
 <HeroPattern />
 
 <div className="text-white">
-# API Documentation
-Welcome to the Robyn API documentation. You'll find comprehensive guides and documentation to help you start working with Robyn as quickly as possible, as well as support if you get stuck. 
+# Robyn Python web framework
 
-We have divided the documentation into two parts: the [Example Application](#guides) and the [API Docs](#api_docs).
+Robyn is an open-source Python web framework with a built-in Rust HTTP server. Rust handles HTTP connections. Your route handlers run in Python. Robyn does not compile them into Rust. Install `robyn` on Python 3.10 or newer, define a route and run `python app.py`. The [BSD 2-Clause license](https://github.com/sparckles/Robyn/blob/main/LICENSE) allows commercial use without a framework fee.
+
+- [How do I build and run a JSON API?](/documentation/en/api_reference/getting_started)
+- [Should I use Robyn or FastAPI?](/documentation/en/framework_performance_comparison)
+- [How do I protect an endpoint with a bearer token?](/documentation/en/api_reference/authentication)
+- [How do I stream chatbot replies to a browser?](/documentation/en/api_reference/server_sent_events) Return `SSEResponse` from a route, yield one `SSEMessage` per token and read the stream with `EventSource` in the browser.
+- [How do I run on a host that supplies PORT?](/documentation/en/hosting) Start the built-in server with `ROBYN_HOST=0.0.0.0 ROBYN_PORT="$PORT" python app.py` in a POSIX shell.
+- [Can I test my API without starting a server?](/documentation/en/api_reference/testing)
+- [Can I serve MCP tools alongside HTTP endpoints?](/documentation/en/api_reference/mcps)
 
 <div className="not-prose mb-16 mt-6 flex gap-3">
   <Button href="/documentation/en/example_app" arrow="right" children="Real World App" />

@@ -82,7 +82,8 @@ jobs:
       - name: Install build wheel
         shell: bash
         run: |
-          uv pip install --force-reinstall dist/robyn*.whl
+          # Use the newest compatible wheel when orjson drops a 32-bit target.
+          uv pip install --only-binary=orjson --force-reinstall dist/robyn*.whl
           cd ~ && python -c 'import robyn'
       - name: Upload wheels
         uses: actions/upload-artifact@v4
@@ -213,7 +214,7 @@ jobs:
           
           docker run --rm --platform $PLATFORM -v ${{ github.workspace }}/dist:/artifacts python:${{ matrix.python-version }}-alpine sh -c "\
             apk add --no-cache build-base autoconf automake libtool && \
-            pip install --force-reinstall /artifacts/robyn*.whl && \
+            pip install --only-binary=orjson --force-reinstall /artifacts/robyn*.whl && \
             cd ~ && python -c 'import robyn'"
       - name: Upload wheels
         uses: actions/upload-artifact@v4

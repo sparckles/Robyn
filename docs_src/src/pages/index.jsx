@@ -94,26 +94,25 @@ export default function Home({ articles }) {
                   Meet<span className="text-yellow-400"> Robyn</span>
                 </h1>
                 <h2 className="text-2xl font-bold tracking-tight text-white sm:text-4xl">
-                  A Fast, Innovator Friendly, and Community Driven Python Web
-                  Framework
+                  A Python web framework with a built-in Rust server
                 </h2>
                 <p className="mt-6 text-lg leading-8 text-gray-300">
-                  Robyn merges Python's async capabilities with a Rust runtime
-                  for reliable, scalable web solutions. Experience quick project
-                  scaffolding, enjoyable usage, and robust plugin support.
+                  Write sync or async routes in Python. Run your API with{' '}
+                  <code>python app.py</code> and get WebSockets and OpenAPI
+                  documentation out of the box. Free under the BSD 2-Clause license.
                 </p>
                 <div className="mt-10 flex items-center justify-center gap-x-6">
                   <Link
-                    href="/documentation/en"
+                    href="/documentation/en/api_reference/getting_started"
                     className="rounded-md bg-yellow-500 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-yellow-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
                   >
                     Get started
                   </Link>
                   <Link
-                    href="/documentation/en"
+                    href="/documentation/en/framework_performance_comparison"
                     className="text-sm font-semibold leading-6 text-white"
                   >
-                    Learn more <span aria-hidden="true">→</span>
+                    Compare with FastAPI <span aria-hidden="true">→</span>
                   </Link>
                 </div>
               </div>

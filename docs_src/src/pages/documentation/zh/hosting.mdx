@@ -24,11 +24,12 @@ app folder/
 
   </CodeGroup>
 
-注意：Railway 会寻找 `main.py` 作为入口点，而不是 `app.py`。如果没有 `main.py` 文件，构建过程将失败。
+将启动命令设为 `python main.py`，并在 `requirements.txt` 中添加 `robyn`。
 
   <CodeGroup title="main.py">
 
 ```python {{ title: 'python' }}
+import os
 from robyn import Robyn, serve_html
 
 
@@ -47,7 +48,7 @@ async def get_page(request):
 
 
 if __name__ == "__main__":
-    app.start(url="0.0.0.0", port=PORT)
+    app.start(host="0.0.0.0", port=int(os.getenv("PORT", "8080")))
 ```
 
   </CodeGroup>

@@ -28,8 +28,8 @@ jobs:
         python-version: "3.11"
 
     - name: Install dependencies with uv
-      run: |
-        uv pip install ruff isort black
+      # Match the Ruff pre-commit hook and the isort dev dependency.
+      run: uv pip install ruff==0.14.13 isort==5.11.5
     - name: Run linters
       # Invoke the tools directly rather than via `uv run`, which would sync the
       # project and compile the Rust extension (maturin -> cargo) just to lint
