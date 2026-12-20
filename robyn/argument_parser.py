@@ -2,6 +2,27 @@ import argparse
 import os
 
 
+def _available_cpu_count() -> int:
+    # Python 3.13+ reports the process CPU allowance (rather than the host's).
+    process_cpu_count = getattr(os, "process_cpu_count", None)
+    if process_cpu_count is not None:
+        count = process_cpu_count()
+        if count:
+            return count
+
+    # On older Python releases Linux exposes affinity separately.
+    get_affinity = getattr(os, "sched_getaffinity", None)
+    if get_affinity is not None:
+        try:
+            count = len(get_affinity(0))
+        except OSError:
+            pass
+        else:
+            if count:
+                return count
+    return os.cpu_count() or 1
+
+
 class Config:
     def __init__(self) -> None:
         parser = argparse.ArgumentParser(description="Robyn, a fast async web framework with a rust runtime.")
@@ -82,7 +103,7 @@ class Config:
             dest="fast",
             action="store_true",
             default=False,
-            help="Fast mode. It sets the optimal values for processes, workers and log level. However, you can override them.",
+            help="Fast mode. Defaults to one process per available CPU, one worker per process and WARNING logging; options override these.",
         )
 
         args, unknown_args = parser.parse_known_args()
@@ -103,9 +124,8 @@ class Config:
         if self.fast:
             # doing this here before every other check
             # so that processes, workers and log_level can be overridden
-            cpu_count: int = os.cpu_count() or 1
-            self.processes = self.processes or ((cpu_count * 2) + 1) or 1
-            self.workers = self.workers or 2
+            self.processes = self.processes or _available_cpu_count()
+            self.workers = self.workers or 1
             self.log_level = self.log_level or "WARNING"
 
         self.processes = self.processes or 1
