@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { track } from '@vercel/analytics'
 import { Tab } from '@headlessui/react'
 import clsx from 'clsx'
 import { create } from 'zustand'
@@ -68,6 +69,23 @@ function CopyButton({ code }) {
       onClick={() => {
         window.navigator.clipboard.writeText(code).then(() => {
           setCopyCount((count) => count + 1)
+          if (/\bpip install ["']?robyn\b/i.test(code)) {
+            const referrer = document.referrer
+              ? new URL(document.referrer).hostname
+              : ''
+            const source = [
+              'chatgpt.com',
+              'chat.openai.com',
+              'claude.ai',
+              'gemini.google.com',
+              'perplexity.ai',
+              'copilot.microsoft.com',
+            ].find((host) => referrer === host || referrer.endsWith(`.${host}`))
+            track('Robyn install command copied', {
+              source: source || 'other or unknown',
+              page: window.location.pathname,
+            })
+          }
         })
       }}
     >
