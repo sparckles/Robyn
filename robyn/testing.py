@@ -101,6 +101,15 @@ class _RouteTable:
                 return value, {k: v for k, v in m.groupdict().items() if v is not None}
         return None, {}
 
+    def match_chain(self, path: str) -> Tuple[List[Any], Dict[str, str]]:
+        """Return every value registered under the first matching pattern, in order."""
+        for compiled, _ in self._entries:
+            m = compiled.match(path)
+            if m:
+                chain = [value for pattern, value in self._entries if pattern.pattern == compiled.pattern]
+                return chain, {k: v for k, v in m.groupdict().items() if v is not None}
+        return [], {}
+
 
 # ---------------------------------------------------------------------------
 # TestClient
@@ -226,16 +235,17 @@ class TestClient:
                 request = result
 
         # ---- before middleware (route-specific) ---------------------------
+        # The server runs every middleware registered under the matched route.
         mw_table = self._mw_before.get(method)
-        if mw_table is not None:
-            mw_fn, mw_params = mw_table.match(path)
-            if mw_fn is not None:
-                request.path_params = mw_params
-                result = self._call(mw_fn, request)
-                if result is not None:
-                    if isinstance(result, Response):
-                        return self._to_test_response(result)
-                    request = result
+        chain, mw_params = mw_table.match_chain(path) if mw_table is not None else ([], {})
+        if chain:
+            request.path_params = mw_params
+        for mw_fn in chain:
+            result = self._call(mw_fn, request)
+            if result is not None:
+                if isinstance(result, Response):
+                    return self._to_test_response(result)
+                request = result
 
         # ---- route match --------------------------------------------------
         route_table = self._http_routes.get(method)
@@ -281,10 +291,9 @@ class TestClient:
 
         # ---- after middleware (route-specific) ----------------------------
         mw_table = self._mw_after.get(method)
-        if mw_table is not None:
-            mw_fn, _ = mw_table.match(path)
-            if mw_fn is not None:
-                response = self._call_after_mw(mw_fn, request, response)
+        chain, _ = mw_table.match_chain(path) if mw_table is not None else ([], {})
+        for mw_fn in chain:
+            response = self._call_after_mw(mw_fn, request, response)
 
         return self._to_test_response(response)
 
