@@ -3,6 +3,7 @@
 import pytest
 
 from robyn import Request, Response, Robyn, SubRouter
+from robyn.authentication import AuthenticationHandler, BearerGetter
 from robyn.testing import TestClient
 
 METHODS = ["get", "post", "put", "patch", "delete"]
@@ -59,11 +60,49 @@ def test_nested_subrouter_middleware_prefix_accumulates():
     assert {mw.route for mw in app.middleware_router.get_route_middlewares()} == {"/v1/users/me"}
 
 
-def test_subrouter_global_middleware_stays_global():
+@pytest.mark.parametrize("args", [(), (None,), ("",)])
+def test_subrouter_global_middleware_stays_global(args):
     app = Robyn(__file__)
     sub = SubRouter(prefix="/sub")
-    sub.before_request()(_deny)
+    sub.before_request(*args)(_deny)
     app.include_router(sub)
 
     assert len(app.middleware_router.get_global_middlewares()) == 1
     assert app.middleware_router.get_route_middlewares() == []
+
+
+def test_subrouter_after_request_empty_endpoint_stays_global():
+    app = Robyn(__file__)
+    sub = SubRouter(prefix="/sub")
+    sub.after_request("")(lambda response: response)
+    app.include_router(sub)
+
+    assert len(app.middleware_router.get_global_middlewares()) == 1
+    assert app.middleware_router.get_route_middlewares() == []
+
+
+@pytest.mark.parametrize("method", METHODS)
+def test_route_hook_does_not_shadow_authentication(method):
+    class RejectAll(AuthenticationHandler):
+        def authenticate(self, request: Request):
+            return None
+
+    app = Robyn(__file__)
+    app.configure_authentication(RejectAll(token_getter=BearerGetter()))
+    app.before_request("/x")(lambda request: request)
+    getattr(app, method)("/x", auth_required=True)(lambda: "reached")
+
+    with TestClient(app) as client:
+        assert getattr(client, method)("/x").status_code == 401
+
+
+def test_test_client_runs_after_request_chain_in_order():
+    calls = []
+    app = Robyn(__file__)
+    app.after_request("/x")(lambda response: calls.append("first") or response)
+    app.after_request("/x")(lambda response: calls.append("second") or response)
+    app.get("/x")(lambda: Response(status_code=200, headers={}, description="ok"))
+
+    with TestClient(app) as client:
+        assert client.get("/x").status_code == 200
+    assert calls == ["first", "second"]
