@@ -473,6 +473,19 @@ def _cast_before_request_return(result):
     return Response(status_code=status_codes.HTTP_200_OK, headers=_TEXT_HEADERS, description=str(result).encode("utf-8"))
 
 
+_ALL_HTTP_METHODS = (
+    HttpMethod.GET,
+    HttpMethod.POST,
+    HttpMethod.PUT,
+    HttpMethod.DELETE,
+    HttpMethod.PATCH,
+    HttpMethod.OPTIONS,
+    HttpMethod.HEAD,
+    HttpMethod.TRACE,
+    HttpMethod.CONNECT,
+)
+
+
 class MiddlewareRouter(BaseRouter):
     def __init__(self, dependencies: DependencyMap = DependencyMap()) -> None:
         super().__init__()
@@ -589,16 +602,12 @@ class MiddlewareRouter(BaseRouter):
                 return _cast_before_request_return(result) if cast_return else result
 
             if endpoint is not None:
-                if inspect.iscoroutinefunction(handler):
-                    self.add_route(
-                        middleware_type,
-                        endpoint,
-                        HttpMethod.GET,
-                        async_inner_handler,
-                        injected_dependencies,
-                    )
-                else:
-                    self.add_route(middleware_type, endpoint, HttpMethod.GET, inner_handler, injected_dependencies)
+                # Route middlewares are looked up by method + path, so register
+                # the hook for every method. Pinning it to GET would silently
+                # skip guards on POST/PUT/PATCH/DELETE requests.
+                wrapped_handler = async_inner_handler if inspect.iscoroutinefunction(handler) else inner_handler
+                for method in _ALL_HTTP_METHODS:
+                    self.add_route(middleware_type, endpoint, method, wrapped_handler, injected_dependencies)
             else:
                 params = dict(inspect.signature(handler).parameters)
 
