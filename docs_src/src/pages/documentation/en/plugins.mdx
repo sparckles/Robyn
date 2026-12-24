@@ -34,6 +34,37 @@ In this example, robyn-rate-limits is used to enforce a rate limit of 3 requests
 
 The plugin integrates seamlessly with the Robyn web framework, enhancing the security and stability of your application by preventing excessive requests from a single client.
 
+### Plandalf Checkout Plugin
+
+- Description: This plugin adds a buy button, a checkout in the page or a countdown timer to Robyn's Jinja templates. It needs a Plandalf account, which is free for your first $2k in sales, and the page loads a script from Plandalf.
+- GitHub repository: [robyn-plandalf](https://github.com/plandalf/robyn-plandalf)
+- Installation:
+  `python -m pip install https://github.com/plandalf/robyn-plandalf/releases/download/v1.0.0/robyn_plandalf-1.0.0-py3-none-any.whl`
+- Usage:
+
+```py
+from robyn import Robyn
+from robyn.templating import JinjaTemplate
+from robyn_plandalf import Settings, helpers
+
+app = Robyn(__file__)
+views = JinjaTemplate("templates")
+shop = Settings(host="YOUR-ORG.plandalf.dev", mode="test")
+
+@app.get("/course")
+async def course():
+    return views.render_template("course.html", **helpers(shop))
+
+app.start(port=8080)
+```
+
+In `templates/course.html`, put the button where you want it and the script after it:
+
+```html
+{{ buy_button(link="YOUR-CHECKOUT-LINK", label="Join for $249") }}
+{{ plandalf_scripts() }}
+```
+
 ## What's next?
 
 After exploring the plugins, Batman wanted to explore the community.So, Robyn pointed him to
