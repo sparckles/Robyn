@@ -9,7 +9,7 @@ from robyn import Config, Robyn
 def test_warning_log_levels_suppress_verbose_message(level):
     config = Config()
     config.log_level = level
-    with patch("robyn.logger.info") as mock_info:
+    with patch("robyn.logger.logger.info") as mock_info:
         Robyn(__file__, config=config)
     mock_info.assert_not_called()
 
@@ -18,6 +18,6 @@ def test_warning_log_levels_suppress_verbose_message(level):
 def test_verbose_log_levels_emit_verbose_message(level):
     config = Config()
     config.log_level = level
-    with patch("robyn.logger.info") as mock_info:
+    with patch("robyn.logger.logger.info") as mock_info:
         Robyn(__file__, config=config)
     mock_info.assert_called_once()
