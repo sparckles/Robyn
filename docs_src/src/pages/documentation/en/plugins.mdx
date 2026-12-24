@@ -58,6 +58,8 @@ async def course():
 app.start(port=8080)
 ```
 
+For test purchases, add your site's address in Plandalf under **Settings > Advanced > Test domains** and connect a Stripe test account. Without both, the checkout is live and takes real payments, even with `mode="test"`.
+
 In `templates/course.html`, put the button where you want it and the script after it:
 
 ```html
