@@ -119,10 +119,12 @@ class BaseRobyn(ABC):
 
         self._handle_dev_mode()
 
-        log_level = self.config.log_level.upper()
+        log_level = self.config.log_level
+        if not isinstance(logging.getLevelName(log_level), int):
+            log_level = log_level.upper()
         logging.basicConfig(level=log_level)
 
-        if log_level not in ("WARN", "WARNING"):
+        if log_level.upper() not in ("WARN", "WARNING"):
             logger.info(
                 "SERVER IS RUNNING IN VERBOSE/DEBUG MODE. Set --log-level to WARNING to run in production mode.",
                 color=Colors.BLUE,
