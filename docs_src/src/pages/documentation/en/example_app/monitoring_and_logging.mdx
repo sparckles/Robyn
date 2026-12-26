@@ -11,9 +11,9 @@ from contextvars import ContextVar
 
 from robyn import Request, Response
 
-# A dedicated logger for access logs. It inherits Robyn's logging configuration,
-# so keep the level at INFO or below (running with `--log-level WARN` would hide
-# these lines).
+# A dedicated logger for access logs. It inherits Robyn's logging configuration.
+# Keep the level at INFO or below; `--log-level WARN` and `--log-level WARNING`
+# both hide these lines.
 logging.basicConfig(level=logging.INFO)
 access_logger = logging.getLogger("robyn.access")
 
